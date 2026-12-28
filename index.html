@@ -1,0 +1,567 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>AWG Abfallkalender 2027 | Sternstraße</title>
+
+<style>
+:root{
+ --bg:#101827;--panel:#192437;--panel2:#202e43;
+ --text:#f4f7fb;--muted:#9eacc0;--accent:#43d6a0;
+ --red:#ef4444;--border:rgba(255,255,255,.09);
+}
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Inter,system-ui,Arial,sans-serif;
+ background:linear-gradient(145deg,#101827,#0b1220);
+ color:var(--text);min-height:100vh
+}
+.container{width:min(1150px,94%);margin:auto;padding:28px 0 50px}
+header{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin-bottom:25px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{font-size:35px;background:#193d36;padding:12px;border-radius:16px}
+h1{margin:0;font-size:clamp(21px,4vw,30px)}
+.subtitle{color:var(--muted);font-size:13px;margin-top:5px}
+.live{color:#43d6a0;border:1px solid #287b61;background:#16382f;border-radius:30px;padding:8px 13px;font-size:12px;font-weight:800}
+.card{background:linear-gradient(145deg,var(--panel),#172235);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:18px;box-shadow:0 10px 30px rgba(0,0,0,.13)}
+.date-card{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.label{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
+.today{font-size:clamp(25px,5vw,36px);font-weight:850;margin:8px 0 3px}
+#todayDay{color:var(--muted)}
+.next-card{background:linear-gradient(120deg,#651f2b,#351923);border:1px solid rgba(255,90,90,.5);border-radius:20px;padding:22px;margin-bottom:20px;box-shadow:0 8px 35px rgba(239,68,68,.12)}
+.next-top{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.next-tag{background:#ef4444;color:white;font-size:10px;font-weight:900;padding:7px 11px;border-radius:30px}
+.next-date{font-size:clamp(27px,5vw,40px);font-weight:900;margin:15px 0 8px}
+.next-household{font-size:20px;font-weight:800}
+.next-info{color:#f6cbd0;font-size:13px;margin-top:7px}
+.next-waste{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:16px;min-width:0}
+.stat-icon{font-size:23px}
+.stat-number{font-size:25px;font-weight:850;margin-top:8px}
+.stat-name{color:var(--muted);font-size:12px}
+.household-toggle{width:100%;text-align:left;cursor:pointer;color:var(--text);font-family:inherit;background:transparent;border:0;padding:0}
+.household-toggle .stat-name{margin-top:4px}
+.household-list{display:none;margin-top:12px;gap:8px}
+.household-list.open{display:grid}
+.household-name{padding:10px;border-radius:10px;font-weight:850;font-size:12px}
+.house-nieslony{background:#173d70;color:#8ec5ff}
+.house-westermann{background:#164b38;color:#8af0b8}
+.house-cyryl{background:#633817;color:#ffc18a}
+.house-kladovasilakis{background:#482b70;color:#d4aaff}
+.house-common{background:#39465b;color:#d8e5f8}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+select,input{width:100%;background:var(--panel2);color:white;border:1px solid var(--border);border-radius:12px;padding:13px;font-size:14px;outline:none}
+select:focus,input:focus{border-color:var(--accent)}
+select option{background:#192437}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:25px 0 14px;font-size:18px;font-weight:850}
+.events{display:grid;gap:10px}
+.event{display:grid;grid-template-columns:70px 1fr auto;gap:13px;align-items:center;padding:15px;border:1px solid var(--border);border-radius:15px;background:var(--panel)}
+.event-date{background:var(--panel2);padding:11px 6px;text-align:center;border-radius:11px;font-weight:850}
+.event-date strong{display:block;font-size:21px}
+.event-date small{color:var(--muted)}
+.event-name{display:inline-block;font-weight:850;font-size:13px;padding:5px 8px;border-radius:7px}
+.event-house{color:var(--muted);font-size:12px;margin-top:6px}
+.event-waste{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.waste-chip{display:inline-block;padding:4px 8px;border-radius:7px;background:#293b52;color:#e5edf7;font-size:11px;font-weight:700}
+.event-icon{font-size:24px}
+.event.nearest{background:linear-gradient(100deg,#571e29,#281d2a);border:2px solid var(--red);box-shadow:0 0 20px rgba(239,68,68,.12)}
+.event.nearest .event-date{background:#a72c3a}
+.nearest-label{display:inline-block;color:#ffb5bd;font-size:10px;font-weight:900;margin-top:7px}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.legend-item{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--border);padding:12px;border-radius:12px;font-size:12px}
+.legend-item span{font-size:21px}
+.empty{color:var(--muted);text-align:center;padding:30px;background:var(--panel);border-radius:15px}
+footer{color:var(--muted);text-align:center;font-size:11px;padding:25px 0}
+@media(max-width:700px){
+ .controls{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(3,1fr);gap:7px}
+ .stat{padding:11px}
+ .stat-number{font-size:20px}
+ .legend{grid-template-columns:repeat(2,1fr)}
+ .event{grid-template-columns:58px 1fr auto;gap:9px}
+ .event-name{font-size:11px}
+ .waste-chip{font-size:10px;padding:4px 6px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+ <div class="logo">
+  <div class="logo-icon">♻️</div>
+  <div>
+   <h1>Abfallkalender</h1>
+   <div class="subtitle">AWG Wuppertal · Sternstraße · 2027</div>
+  </div>
+ </div>
+ <div class="live">● LIVE KALENDER</div>
+</header>
+
+<section class="card date-card">
+ <div>
+  <div class="label">Heutiges Datum</div>
+  <div class="today" id="todayDate"></div>
+  <div id="todayDay"></div>
+ </div>
+ <div style="font-size:48px">📅</div>
+</section>
+
+<section class="next-card">
+ <div class="next-top">
+  <div class="label" style="color:#ffd4d8">Nächste Abholung</div>
+  <div class="next-tag">NÄCHSTER TERMIN</div>
+ </div>
+ <div class="next-date" id="nextDate">Wird geladen ...</div>
+ <div class="next-household" id="nextHouse"></div>
+ <div class="next-info" id="nextInfo"></div>
+ <div class="next-waste" id="nextWaste"></div>
+</section>
+
+<div class="stats">
+ <div class="stat">
+  <div class="stat-icon">🗓️</div>
+  <div class="stat-number" id="totalCount">0</div>
+  <div class="stat-name">Alle Termine</div>
+ </div>
+
+ <div class="stat">
+  <div class="stat-icon">⏳</div>
+  <div class="stat-number" id="futureCount">0</div>
+  <div class="stat-name">Noch kommende</div>
+ </div>
+
+ <div class="stat">
+  <button class="household-toggle" id="householdToggle">
+   <div class="stat-icon">🏠</div>
+   <div class="stat-number">4</div>
+   <div class="stat-name">Haushalte <span id="houseArrow">▼</span></div>
+  </button>
+  <div class="household-list" id="householdList">
+   <div class="household-name house-nieslony">NIESLONY</div>
+   <div class="household-name house-westermann">WESTERMANN</div>
+   <div class="household-name house-cyryl">CYRYL</div>
+   <div class="household-name house-kladovasilakis">KLADOVASILAKIS</div>
+  </div>
+ </div>
+</div>
+
+<div class="section-title">🔎 Termine filtern</div>
+
+<div class="controls">
+ <select id="monthFilter">
+  <option value="all">Alle Monate</option>
+ </select>
+
+ <select id="houseFilter">
+  <option value="all">Alle Haushalte</option>
+  <option value="NIESLONY">NIESLONY</option>
+  <option value="WESTERMANN">WESTERMANN</option>
+  <option value="CYRYL">CYRYL</option>
+  <option value="KLADOVASILAKIS">KLADOVASILAKIS</option>
+  <option value="Gemeinsame Tour Sternstraße">Gemeinsame Tour Sternstraße</option>
+ </select>
+
+ <select id="wasteFilter">
+  <option value="all">Alle Abfallarten</option>
+  <option>Restmüll</option>
+  <option>Restmüll 50%</option>
+  <option>Biomüll</option>
+  <option>Altpapier</option>
+  <option>Gelbe Tonne</option>
+  <option>Sperrmüll</option>
+  <option>Weihnachtsbäume</option>
+  <option>Grünschnitt</option>
+ </select>
+</div>
+
+<input id="searchFilter" type="search" placeholder="🔍 Termin, Haushalt oder Abfallart suchen ...">
+
+<div class="section-title">
+ <span>📋 Abholtermine</span>
+ <span class="label" id="resultCount">2027</span>
+</div>
+
+<div class="events" id="eventList"></div>
+
+<div class="section-title">🗑️ Abfall-Legende</div>
+<div class="card">
+ <div class="legend">
+  <div class="legend-item"><span>🗑️</span> Restmüll</div>
+  <div class="legend-item"><span>♻️</span> Restmüll 50%</div>
+  <div class="legend-item"><span>🌱</span> Biomüll</div>
+  <div class="legend-item"><span>📄</span> Altpapier</div>
+  <div class="legend-item"><span>🟡</span> Gelbe Tonne</div>
+  <div class="legend-item"><span>🛋️</span> Sperrmüll</div>
+  <div class="legend-item"><span>🎄</span> Weihnachtsbäume</div>
+  <div class="legend-item"><span>🍃</span> Grünschnitt</div>
+ </div>
+ <p style="color:var(--muted);font-size:11px;margin:15px 0 0">
+  Hinweis: Die Zuordnung der Abfallarten zu den Terminen ist vorläufig.
+  Bitte mit dem offiziellen AWG-Abfallkalender abgleichen.
+ </p>
+</div>
+
+<div class="section-title">🏠 Haushaltsfarben</div>
+<div class="card">
+ <div class="legend">
+  <div class="legend-item"><span style="color:#8ec5ff">●</span>NIESLONY</div>
+  <div class="legend-item"><span style="color:#8af0b8">●</span>WESTERMANN</div>
+  <div class="legend-item"><span style="color:#ffc18a">●</span>CYRYL</div>
+  <div class="legend-item"><span style="color:#d4aaff">●</span>KLADOVASILAKIS</div>
+ </div>
+</div>
+
+<footer>
+ AWG Abfallwirtschaftsgesellschaft mbH Wuppertal<br>
+ Sternstraße · Abfallkalender 2027<br>
+ <a href="https://awg-wuppertal.de/abfallentsorgung.html" target="_blank" style="color:#43d6a0">Offizielle AWG Informationen</a>
+</footer>
+
+</div>
+
+<script>
+const months=[
+ "Januar","Februar","März","April","Mai","Juni",
+ "Juli","August","September","Oktober","November","Dezember"
+];
+
+const weekdays=[
+ "Sonntag","Montag","Dienstag","Mittwoch",
+ "Donnerstag","Freitag","Samstag"
+];
+
+const rawEvents=[
+ ["2027-01-04","NIESLONY"],
+ ["2027-01-11","NIESLONY"],
+ ["2027-01-18","WESTERMANN"],
+ ["2027-01-25","WESTERMANN"],
+ ["2027-02-01","CYRYL"],
+ ["2027-02-08","CYRYL"],
+ ["2027-02-15","KLADOVASILAKIS"],
+ ["2027-02-22","KLADOVASILAKIS"],
+ ["2027-03-01","NIESLONY"],
+ ["2027-03-06","Gemeinsame Tour Sternstraße"],
+ ["2027-03-08","NIESLONY"],
+ ["2027-03-13","Gemeinsame Tour Sternstraße"],
+ ["2027-03-15","WESTERMANN"],
+ ["2027-03-20","WESTERMANN"],
+ ["2027-03-30","CYRYL"],
+ ["2027-04-05","CYRYL"],
+ ["2027-04-10","Gemeinsame Tour Sternstraße"],
+ ["2027-04-12","KLADOVASILAKIS"],
+ ["2027-04-17","Gemeinsame Tour Sternstraße"],
+ ["2027-04-19","KLADOVASILAKIS"],
+ ["2027-04-24","Gemeinsame Tour Sternstraße"],
+ ["2027-04-26","NIESLONY"],
+ ["2027-05-03","NIESLONY"],
+ ["2027-05-10","WESTERMANN"],
+ ["2027-05-15","Gemeinsame Tour Sternstraße"],
+ ["2027-05-18","WESTERMANN"],
+ ["2027-05-24","CYRYL"],
+ ["2027-05-31","CYRYL"],
+ ["2027-06-07","KLADOVASILAKIS"],
+ ["2027-06-14","KLADOVASILAKIS"],
+ ["2027-06-21","NIESLONY"],
+ ["2027-06-28","NIESLONY"],
+ ["2027-07-05","WESTERMANN"],
+ ["2027-07-12","WESTERMANN"],
+ ["2027-07-19","CYRYL"],
+ ["2027-07-26","CYRYL"],
+ ["2027-08-02","KLADOVASILAKIS"],
+ ["2027-08-09","KLADOVASILAKIS"],
+ ["2027-08-16","NIESLONY"],
+ ["2027-08-23","NIESLONY"],
+ ["2027-08-30","WESTERMANN"],
+ ["2027-09-06","WESTERMANN"],
+ ["2027-09-13","CYRYL"],
+ ["2027-09-20","CYRYL"],
+ ["2027-09-27","KLADOVASILAKIS"],
+ ["2027-10-04","KLADOVASILAKIS"],
+ ["2027-10-09","Gemeinsame Tour Sternstraße"],
+ ["2027-10-11","NIESLONY"],
+ ["2027-10-16","Gemeinsame Tour Sternstraße"],
+ ["2027-10-18","NIESLONY"],
+ ["2027-10-23","Gemeinsame Tour Sternstraße"],
+ ["2027-10-25","WESTERMANN"],
+ ["2027-10-30","Gemeinsame Tour Sternstraße"],
+ ["2027-11-02","WESTERMANN"],
+ ["2027-11-08","CYRYL"],
+ ["2027-11-13","Gemeinsame Tour Sternstraße"],
+ ["2027-11-15","CYRYL"],
+ ["2027-11-20","Gemeinsame Tour Sternstraße"],
+ ["2027-11-22","KLADOVASILAKIS"],
+ ["2027-11-29","KLADOVASILAKIS"],
+ ["2027-12-06","NIESLONY"],
+ ["2027-12-13","NIESLONY"],
+ ["2027-12-20","WESTERMANN"],
+ ["2027-12-27","WESTERMANN"]
+];
+
+// Vorläufige Zuordnung der Abfallarten
+const wasteByDate={
+"2027-01-04":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-01-11":["Restmüll","Biomüll"],
+"2027-01-18":["Restmüll","Restmüll 50%","Gelbe Tonne","Weihnachtsbäume"],
+"2027-01-25":["Restmüll","Biomüll","Altpapier"],
+"2027-02-01":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-02-08":["Restmüll","Biomüll"],
+"2027-02-15":["Restmüll","Restmüll 50%","Gelbe Tonne","Sperrmüll"],
+"2027-02-22":["Restmüll","Biomüll","Altpapier"],
+"2027-03-01":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-03-06":["Grünschnitt"],
+"2027-03-08":["Restmüll","Biomüll"],
+"2027-03-13":["Grünschnitt"],
+"2027-03-15":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-03-20":["Restmüll","Restmüll 50%","Altpapier"],
+"2027-03-30":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-04-05":["Restmüll","Biomüll"],
+"2027-04-10":["Grünschnitt"],
+"2027-04-12":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-04-17":["Grünschnitt"],
+"2027-04-19":["Restmüll","Biomüll","Altpapier"],
+"2027-04-24":["Grünschnitt"],
+"2027-04-26":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-05-03":["Restmüll","Biomüll"],
+"2027-05-10":["Restmüll","Restmüll 50%","Gelbe Tonne","Sperrmüll"],
+"2027-05-15":["Grünschnitt"],
+"2027-05-18":["Restmüll","Restmüll 50%","Altpapier"],
+"2027-05-24":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-05-31":["Restmüll","Biomüll"],
+"2027-06-07":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-06-14":["Restmüll","Biomüll","Altpapier"],
+"2027-06-21":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-06-28":["Restmüll","Biomüll"],
+"2027-07-05":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-07-12":["Restmüll","Biomüll","Altpapier"],
+"2027-07-19":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-07-26":["Restmüll","Biomüll","Sperrmüll"],
+"2027-08-02":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-08-09":["Restmüll","Biomüll","Altpapier"],
+"2027-08-16":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-08-23":["Restmüll","Biomüll"],
+"2027-08-30":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-09-06":["Restmüll","Biomüll","Altpapier"],
+"2027-09-13":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-09-20":["Restmüll","Biomüll"],
+"2027-09-27":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-10-04":["Restmüll","Biomüll","Altpapier"],
+"2027-10-09":["Grünschnitt"],
+"2027-10-11":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-10-16":["Grünschnitt"],
+"2027-10-18":["Restmüll","Biomüll"],
+"2027-10-23":["Grünschnitt"],
+"2027-10-25":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-10-30":["Grünschnitt"],
+"2027-11-02":["Restmüll","Restmüll 50%","Altpapier"],
+"2027-11-08":["Restmüll","Restmüll 50%","Gelbe Tonne","Sperrmüll"],
+"2027-11-13":["Grünschnitt"],
+"2027-11-15":["Restmüll","Biomüll"],
+"2027-11-20":["Grünschnitt"],
+"2027-11-22":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-11-29":["Restmüll","Biomüll","Altpapier"],
+"2027-12-06":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-12-13":["Restmüll","Biomüll"],
+"2027-12-20":["Restmüll","Restmüll 50%","Gelbe Tonne"],
+"2027-12-27":["Restmüll","Biomüll","Altpapier"]
+};
+
+const colors={
+ "NIESLONY":"house-nieslony",
+ "WESTERMANN":"house-westermann",
+ "CYRYL":"house-cyryl",
+ "KLADOVASILAKIS":"house-kladovasilakis",
+ "Gemeinsame Tour Sternstraße":"house-common"
+};
+
+const wasteIcons={
+ "Restmüll":"🗑️",
+ "Restmüll 50%":"♻️",
+ "Biomüll":"🌱",
+ "Altpapier":"📄",
+ "Gelbe Tonne":"🟡",
+ "Sperrmüll":"🛋️",
+ "Weihnachtsbäume":"🎄",
+ "Grünschnitt":"🍃"
+};
+
+const events=rawEvents.map(([date,house])=>({
+ date,house,waste:wasteByDate[date]||[]
+})).sort((a,b)=>a.date.localeCompare(b.date));
+
+let today=new Date();
+today.setHours(0,0,0,0);
+
+function eventDate(e){
+ return new Date(e.date+"T12:00:00");
+}
+
+function fmtDate(d){
+ return new Intl.DateTimeFormat("de-DE",{
+  day:"2-digit",month:"long",year:"numeric"
+ }).format(d);
+}
+
+function householdIcon(h){
+ return h==="Gemeinsame Tour Sternstraße"?"🚛":"🏠";
+}
+
+function addWasteChips(element,waste){
+ element.innerHTML="";
+ waste.forEach(w=>{
+  const chip=document.createElement("span");
+  chip.className="waste-chip";
+  chip.textContent=(wasteIcons[w]||"♻️")+" "+w;
+  element.appendChild(chip);
+ });
+}
+
+function initMonths(){
+ const select=document.getElementById("monthFilter");
+ months.forEach((m,i)=>{
+  const option=document.createElement("option");
+  option.value=i;
+  option.textContent=m;
+  select.appendChild(option);
+ });
+}
+
+function updateHeader(){
+ document.getElementById("todayDate").textContent=fmtDate(today);
+ document.getElementById("todayDay").textContent=weekdays[today.getDay()];
+}
+
+function updateNext(){
+ const next=events.find(e=>eventDate(e)>=today);
+ if(!next){
+  document.getElementById("nextDate").textContent="Keine Termine";
+  document.getElementById("nextHouse").textContent="Kalender beendet";
+  document.getElementById("nextInfo").textContent="";
+  document.getElementById("nextWaste").innerHTML="";
+  return;
+ }
+
+ const d=eventDate(next);
+ const diff=Math.round((d-today)/86400000);
+
+ document.getElementById("nextDate").textContent=fmtDate(d);
+ document.getElementById("nextHouse").textContent=householdIcon(next.house)+" "+next.house;
+ document.getElementById("nextInfo").textContent=
+  weekdays[d.getDay()]+" · "+
+  (diff===0?"Heute":diff===1?"Morgen":"In "+diff+" Tagen")+
+  " · Sternstraße";
+ addWasteChips(document.getElementById("nextWaste"),next.waste);
+}
+
+function render(){
+ const month=document.getElementById("monthFilter").value;
+ const house=document.getElementById("houseFilter").value;
+ const waste=document.getElementById("wasteFilter").value;
+ const search=document.getElementById("searchFilter").value.toLowerCase();
+
+ const next=events.find(e=>eventDate(e)>=today);
+
+ const filtered=events.filter(e=>{
+  const d=eventDate(e);
+  const monthOK=month==="all"||d.getMonth()===Number(month);
+  const houseOK=house==="all"||e.house===house;
+  const wasteOK=waste==="all"||e.waste.includes(waste);
+  const searchText=[e.house,fmtDate(d),weekdays[d.getDay()],...e.waste].join(" ").toLowerCase();
+  const searchOK=searchText.includes(search);
+  return monthOK&&houseOK&&wasteOK&&searchOK;
+ });
+
+ document.getElementById("totalCount").textContent=events.length;
+ document.getElementById("futureCount").textContent=
+  events.filter(e=>eventDate(e)>=today).length;
+ document.getElementById("resultCount").textContent=filtered.length+" Termine";
+
+ const list=document.getElementById("eventList");
+ list.innerHTML="";
+
+ if(filtered.length===0){
+  list.innerHTML='<div class="empty">Keine Termine gefunden.</div>';
+  return;
+ }
+
+ filtered.forEach(e=>{
+  const d=eventDate(e);
+  const isNext=next&&e.date===next.date&&e.house===next.house;
+
+  const div=document.createElement("div");
+  div.className="event"+(isNext?" nearest":"");
+
+  const dateBox=document.createElement("div");
+  dateBox.className="event-date";
+  const day=document.createElement("strong");
+  day.textContent=String(d.getDate()).padStart(2,"0");
+  const monthName=document.createElement("small");
+  monthName.textContent=months[d.getMonth()];
+  dateBox.append(day,monthName);
+
+  const details=document.createElement("div");
+  const name=document.createElement("div");
+  name.className="event-name "+(colors[e.house]||"");
+  name.textContent=e.house;
+
+  const sub=document.createElement("div");
+  sub.className="event-house";
+  sub.textContent=weekdays[d.getDay()]+" · "+d.toLocaleDateString("de-DE");
+
+  const wasteLine=document.createElement("div");
+  wasteLine.className="event-waste";
+  addWasteChips(wasteLine,e.waste);
+
+  details.append(name,sub,wasteLine);
+
+  if(isNext){
+   const tag=document.createElement("div");
+   tag.className="nearest-label";
+   tag.textContent="🔴 NÄCHSTER TERMIN";
+   details.append(tag);
+  }
+
+  const icon=document.createElement("div");
+  icon.className="event-icon";
+  icon.textContent=householdIcon(e.house);
+
+  div.append(dateBox,details,icon);
+  list.append(div);
+ });
+}
+
+document.getElementById("householdToggle").addEventListener("click",()=>{
+ const list=document.getElementById("householdList");
+ list.classList.toggle("open");
+ document.getElementById("houseArrow").textContent=
+  list.classList.contains("open")?"▲":"▼";
+});
+
+initMonths();
+updateHeader();
+updateNext();
+render();
+
+document.getElementById("monthFilter").addEventListener("change",render);
+document.getElementById("houseFilter").addEventListener("change",render);
+document.getElementById("wasteFilter").addEventListener("change",render);
+document.getElementById("searchFilter").addEventListener("input",render);
+
+setInterval(()=>{
+ const current=new Date();
+ current.setHours(0,0,0,0);
+ if(current.getTime()!==today.getTime()){
+  today=current;
+  updateHeader();
+  updateNext();
+  render();
+ }
+},60000);
+</script>
+</body>
+</html>
